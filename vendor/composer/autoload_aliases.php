@@ -365,6 +365,17 @@ namespace WPO\IPS\Mpdf\Vendor {
     array (
     ),
   ),
+  'Mpdf\\Conversion\\DecToGreek' => 
+  array (
+    'type' => 'class',
+    'classname' => 'DecToGreek',
+    'isabstract' => false,
+    'namespace' => 'Mpdf\\Conversion',
+    'extends' => 'WPO\\IPS\\Mpdf\\Vendor\\Mpdf\\Conversion\\DecToGreek',
+    'implements' => 
+    array (
+    ),
+  ),
   'Mpdf\\Conversion\\DecToHebrew' => 
   array (
     'type' => 'class',
@@ -2569,54 +2580,6 @@ namespace WPO\IPS\Mpdf\Vendor {
       0 => 'Psr\\Log\\LoggerAwareInterface',
     ),
   ),
-  'Mpdf\\PsrHttpMessageShim\\Request' => 
-  array (
-    'type' => 'class',
-    'classname' => 'Request',
-    'isabstract' => false,
-    'namespace' => 'Mpdf\\PsrHttpMessageShim',
-    'extends' => 'WPO\\IPS\\Mpdf\\Vendor\\Mpdf\\PsrHttpMessageShim\\Request',
-    'implements' => 
-    array (
-      0 => 'Psr\\Http\\Message\\RequestInterface',
-    ),
-  ),
-  'Mpdf\\PsrHttpMessageShim\\Response' => 
-  array (
-    'type' => 'class',
-    'classname' => 'Response',
-    'isabstract' => false,
-    'namespace' => 'Mpdf\\PsrHttpMessageShim',
-    'extends' => 'WPO\\IPS\\Mpdf\\Vendor\\Mpdf\\PsrHttpMessageShim\\Response',
-    'implements' => 
-    array (
-      0 => 'Psr\\Http\\Message\\ResponseInterface',
-    ),
-  ),
-  'Mpdf\\PsrHttpMessageShim\\Stream' => 
-  array (
-    'type' => 'class',
-    'classname' => 'Stream',
-    'isabstract' => false,
-    'namespace' => 'Mpdf\\PsrHttpMessageShim',
-    'extends' => 'WPO\\IPS\\Mpdf\\Vendor\\Mpdf\\PsrHttpMessageShim\\Stream',
-    'implements' => 
-    array (
-      0 => 'Psr\\Http\\Message\\StreamInterface',
-    ),
-  ),
-  'Mpdf\\PsrHttpMessageShim\\Uri' => 
-  array (
-    'type' => 'class',
-    'classname' => 'Uri',
-    'isabstract' => false,
-    'namespace' => 'Mpdf\\PsrHttpMessageShim',
-    'extends' => 'WPO\\IPS\\Mpdf\\Vendor\\Mpdf\\PsrHttpMessageShim\\Uri',
-    'implements' => 
-    array (
-      0 => 'Psr\\Http\\Message\\UriInterface',
-    ),
-  ),
   'DeepCopy\\DeepCopy' => 
   array (
     'type' => 'class',
@@ -2928,39 +2891,6 @@ namespace WPO\IPS\Mpdf\Vendor {
     'isabstract' => false,
     'namespace' => 'Psr\\Log',
     'extends' => 'WPO\\IPS\\Mpdf\\Vendor\\Psr\\Log\\NullLogger',
-    'implements' => 
-    array (
-    ),
-  ),
-  'Psr\\Log\\Test\\DummyTest' => 
-  array (
-    'type' => 'class',
-    'classname' => 'DummyTest',
-    'isabstract' => false,
-    'namespace' => 'Psr\\Log\\Test',
-    'extends' => 'WPO\\IPS\\Mpdf\\Vendor\\Psr\\Log\\Test\\DummyTest',
-    'implements' => 
-    array (
-    ),
-  ),
-  'Psr\\Log\\Test\\LoggerInterfaceTest' => 
-  array (
-    'type' => 'class',
-    'classname' => 'LoggerInterfaceTest',
-    'isabstract' => true,
-    'namespace' => 'Psr\\Log\\Test',
-    'extends' => 'WPO\\IPS\\Mpdf\\Vendor\\Psr\\Log\\Test\\LoggerInterfaceTest',
-    'implements' => 
-    array (
-    ),
-  ),
-  'Psr\\Log\\Test\\TestLogger' => 
-  array (
-    'type' => 'class',
-    'classname' => 'TestLogger',
-    'isabstract' => false,
-    'namespace' => 'Psr\\Log\\Test',
-    'extends' => 'WPO\\IPS\\Mpdf\\Vendor\\Psr\\Log\\Test\\TestLogger',
     'implements' => 
     array (
     ),
@@ -3675,76 +3605,6 @@ namespace WPO\IPS\Mpdf\Vendor {
     'extends' => 
     array (
       0 => 'WPO\\IPS\\Mpdf\\Vendor\\DeepCopy\\TypeFilter\\TypeFilter',
-    ),
-  ),
-  'Psr\\Http\\Message\\MessageInterface' => 
-  array (
-    'type' => 'interface',
-    'interfacename' => 'MessageInterface',
-    'namespace' => 'Psr\\Http\\Message',
-    'extends' => 
-    array (
-      0 => 'WPO\\IPS\\Mpdf\\Vendor\\Psr\\Http\\Message\\MessageInterface',
-    ),
-  ),
-  'Psr\\Http\\Message\\RequestInterface' => 
-  array (
-    'type' => 'interface',
-    'interfacename' => 'RequestInterface',
-    'namespace' => 'Psr\\Http\\Message',
-    'extends' => 
-    array (
-      0 => 'WPO\\IPS\\Mpdf\\Vendor\\Psr\\Http\\Message\\RequestInterface',
-    ),
-  ),
-  'Psr\\Http\\Message\\ResponseInterface' => 
-  array (
-    'type' => 'interface',
-    'interfacename' => 'ResponseInterface',
-    'namespace' => 'Psr\\Http\\Message',
-    'extends' => 
-    array (
-      0 => 'WPO\\IPS\\Mpdf\\Vendor\\Psr\\Http\\Message\\ResponseInterface',
-    ),
-  ),
-  'Psr\\Http\\Message\\ServerRequestInterface' => 
-  array (
-    'type' => 'interface',
-    'interfacename' => 'ServerRequestInterface',
-    'namespace' => 'Psr\\Http\\Message',
-    'extends' => 
-    array (
-      0 => 'WPO\\IPS\\Mpdf\\Vendor\\Psr\\Http\\Message\\ServerRequestInterface',
-    ),
-  ),
-  'Psr\\Http\\Message\\StreamInterface' => 
-  array (
-    'type' => 'interface',
-    'interfacename' => 'StreamInterface',
-    'namespace' => 'Psr\\Http\\Message',
-    'extends' => 
-    array (
-      0 => 'WPO\\IPS\\Mpdf\\Vendor\\Psr\\Http\\Message\\StreamInterface',
-    ),
-  ),
-  'Psr\\Http\\Message\\UploadedFileInterface' => 
-  array (
-    'type' => 'interface',
-    'interfacename' => 'UploadedFileInterface',
-    'namespace' => 'Psr\\Http\\Message',
-    'extends' => 
-    array (
-      0 => 'WPO\\IPS\\Mpdf\\Vendor\\Psr\\Http\\Message\\UploadedFileInterface',
-    ),
-  ),
-  'Psr\\Http\\Message\\UriInterface' => 
-  array (
-    'type' => 'interface',
-    'interfacename' => 'UriInterface',
-    'namespace' => 'Psr\\Http\\Message',
-    'extends' => 
-    array (
-      0 => 'WPO\\IPS\\Mpdf\\Vendor\\Psr\\Http\\Message\\UriInterface',
     ),
   ),
   'Psr\\Log\\LoggerAwareInterface' => 

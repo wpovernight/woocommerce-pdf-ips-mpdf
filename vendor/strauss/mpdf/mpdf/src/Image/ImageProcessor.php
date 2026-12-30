@@ -20,6 +20,8 @@ use WPO\IPS\Mpdf\Vendor\Psr\Log\LoggerInterface;
 class ImageProcessor implements \WPO\IPS\Mpdf\Vendor\Psr\Log\LoggerAwareInterface
 {
 
+	const MAX_ICC_PROFILE_SIZE = 10485760;
+
 	use PsrLogAwareTrait;
 
 	/**
@@ -221,6 +223,12 @@ class ImageProcessor implements \WPO\IPS\Mpdf\Vendor\Psr\Log\LoggerAwareInterfac
 			$type = 'jpeg';
 		}
 
+		if ($type === 'avif') {
+			// Convert avif images to JPG and treat them as such
+			$data = $this->processAvif($data, $file, $firstTime);
+			$type = 'jpeg';
+		}
+
 		// JPEG
 		if ($type === 'jpeg' || $type === 'jpg') {
 			return $this->processJpg($data, $file, $firstTime, $interpolation);
@@ -241,6 +249,22 @@ class ImageProcessor implements \WPO\IPS\Mpdf\Vendor\Psr\Log\LoggerAwareInterfac
 		return $this->processUnknownType($data, $file, $firstTime, $interpolation);
 	}
 
+	/**
+	 * @param string $data
+	 * @return resource|\GdImage|false
+	 */
+	private function createImage($data)
+	{
+		$size = @getimagesizefromstring($data);
+		if ($size && $size[0] * $size[1] > $this->mpdf->maxImagePixels) {
+			$this->logger->warning(sprintf('Image of %d x %d pixels exceeds maxImagePixels and was not decoded', $size[0], $size[1]), ['context' => LogContext::IMAGES]);
+
+			return false;
+		}
+
+		return @imagecreatefromstring($data);
+	}
+
 	private function convertImage(&$data, $colspace, $targetcs, $w, $h, $dpi, $mask, $gamma_correction = false, $pngcolortype = false)
 	{
 		if (!function_exists('gd_info')) {
@@ -251,7 +275,7 @@ class ImageProcessor implements \WPO\IPS\Mpdf\Vendor\Psr\Log\LoggerAwareInterfac
 			$mask = false;
 		}
 
-		$im = @imagecreatefromstring($data);
+		$im = $this->createImage($data);
 		$info = [];
 		$bpc = ord(substr($data, 24, 1));
 
@@ -633,7 +657,7 @@ class ImageProcessor implements \WPO\IPS\Mpdf\Vendor\Psr\Log\LoggerAwareInterfac
 				$this->mpdf->PDFAXwarnings[] = sprintf('JPG image "%s" may not use CMYK color space. Image converted to RGB. The colour profile was altered', $file);
 			}
 
-			$im = @imagecreatefromstring($data);
+			$im = $this->createImage($data);
 
 			if ($im) {
 
@@ -883,7 +907,7 @@ class ImageProcessor implements \WPO\IPS\Mpdf\Vendor\Psr\Log\LoggerAwareInterfac
 				return $this->imageError($file, $firstTime, sprintf('GD library with PNG support required for image (%s)', $errpng));
 			}
 
-			$im = @imagecreatefromstring($data);
+			$im = $this->createImage($data);
 			if (!$im) {
 				return $this->imageError($file, $firstTime, sprintf('Error creating GD image from PNG file (%s)', $errpng));
 			}
@@ -1054,7 +1078,7 @@ class ImageProcessor implements \WPO\IPS\Mpdf\Vendor\Psr\Log\LoggerAwareInterfac
 				$n = $this->fourBytesToInt(substr($data, ($p - 8), 4));
 				$nullsep = strpos(substr($data, $p, 80), chr(0));
 				$icc = substr($data, ($p + $nullsep + 2), ($n - ($nullsep + 2)));
-				$icc = @gzuncompress($icc); // Ignored if fails
+				$icc = @gzuncompress($icc, self::MAX_ICC_PROFILE_SIZE); // Ignored if fails
 				if ($icc) {
 					if (substr($icc, 36, 4) !== 'acsp') {
 						$icc = false;
@@ -1157,7 +1181,7 @@ class ImageProcessor implements \WPO\IPS\Mpdf\Vendor\Psr\Log\LoggerAwareInterfac
 				} elseif ($type === 'iCCP') {
 					$nullsep = strpos(substr($data, $p, 80), chr(0));
 					$icc = substr($data, $p + $nullsep + 2, $n - ($nullsep + 2));
-					$icc = @gzuncompress($icc); // Ignored if fails
+					$icc = @gzuncompress($icc, self::MAX_ICC_PROFILE_SIZE); // Ignored if fails
 					if ($icc) {
 						if (substr($icc, 36, 4) !== 'acsp') {
 							$icc = false;
@@ -1232,7 +1256,7 @@ class ImageProcessor implements \WPO\IPS\Mpdf\Vendor\Psr\Log\LoggerAwareInterfac
 
 	public function processWebp($data, $file, $firstTime)
 	{
-		$im = @imagecreatefromstring($data);
+		$im = $this->createImage($data);
 
 		if (!function_exists('imagewebp') || false === $im) {
 			return $this->imageError($file, $firstTime, 'Missing GD support for WEBP images.');
@@ -1244,6 +1268,31 @@ class ImageProcessor implements \WPO\IPS\Mpdf\Vendor\Psr\Log\LoggerAwareInterfac
 		$check = imagewebp($im, $checkfile);
 		if (!$check) {
 			return $this->imageError($file, $firstTime, sprintf('Error creating temporary file "%s" when using GD library to parse WEBP image', $checkfile));
+		}
+
+		@imagejpeg($im, $tempfile);
+		$data = file_get_contents($tempfile);
+		$this->destroyImage($im);
+		unlink($tempfile);
+		unlink($checkfile);
+
+		return $data;
+	}
+
+	public function processAvif($data, $file, $firstTime)
+	{
+		$im = $this->createImage($data);
+
+		if (!function_exists('imageavif') || false === $im) {
+			return $this->imageError($file, $firstTime, 'Missing GD support for AVIF images.');
+		}
+
+		$tempfile = $this->cache->tempFilename('_tempImgPNG' . md5($file) . random_int(1, 10000) . '.jpg');
+		$checkfile = $this->cache->tempFilename('_tempImgPNG' . md5($file) . random_int(1, 10000) . '.jpg');
+
+		$check = imageavif($im, $checkfile);
+		if (!$check) {
+			return $this->imageError($file, $firstTime, sprintf('Error creating temporary file "%s" when using GD library to parse AVIF image', $checkfile));
 		}
 
 		@imagejpeg($im, $tempfile);
@@ -1289,7 +1338,7 @@ class ImageProcessor implements \WPO\IPS\Mpdf\Vendor\Psr\Log\LoggerAwareInterfac
 
 		if (isset($gd['GIF Read Support']) && $gd['GIF Read Support']) {
 
-			$im = @imagecreatefromstring($data);
+			$im = $this->createImage($data);
 
 			if ($im) {
 
@@ -1415,8 +1464,8 @@ class ImageProcessor implements \WPO\IPS\Mpdf\Vendor\Psr\Log\LoggerAwareInterfac
 
 		$wmfres = $this->wmf->_getWMFimage($data);
 
-		if ($wmfres[0] == 0) {
-			if ($wmfres[1]) {
+		if ($wmfres[0] == 0 || !$wmfres[2] || !$wmfres[3]) {
+			if ($wmfres[0] == 0 && $wmfres[1]) {
 				return $this->imageError($file, $firstTime, $wmfres[1]);
 			}
 			return $this->imageError($file, $firstTime, 'Error parsing WMF image');
@@ -1438,7 +1487,7 @@ class ImageProcessor implements \WPO\IPS\Mpdf\Vendor\Psr\Log\LoggerAwareInterfac
 
 		if (isset($gd['PNG Support']) && $gd['PNG Support']) {
 
-			$im = @imagecreatefromstring($data);
+			$im = $this->createImage($data);
 
 			if (!$im) {
 				return $this->imageError($file, $firstTime, 'Error parsing image file - image type not recognised and/or not supported by GD imagecreate');

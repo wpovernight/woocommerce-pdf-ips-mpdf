@@ -4,7 +4,7 @@
     'name' => 'wpovernight/woocommerce-pdf-ips-mpdf',
     'pretty_version' => 'dev-main',
     'version' => 'dev-main',
-    'reference' => '418f70d9c17cdb46d1cb74e7d9f5f7bcad00216f',
+    'reference' => '8f661462961eb6b1ff654dd2fa66e8a9ae257c0a',
     'type' => 'library',
     'install_path' => __DIR__ . '/../',
     'aliases' => 
@@ -16,9 +16,9 @@
   array (
     'mpdf/mpdf' => 
     array (
-      'pretty_version' => 'v8.3.1',
-      'version' => '8.3.1.0',
-      'reference' => '2a454ec334109911fdb323a284c19dbf3f049810',
+      'pretty_version' => 'v8.4.0',
+      'version' => '8.4.0.0',
+      'reference' => 'c99dd624962db95022f7b1a0596b53825a41387a',
       'type' => 'library',
       'install_path' => __DIR__ . '/../mpdf/mpdf',
       'aliases' => 
@@ -40,9 +40,9 @@
     ),
     'mpdf/psr-log-aware-trait' => 
     array (
-      'pretty_version' => 'v2.0.0',
-      'version' => '2.0.0.0',
-      'reference' => '7a077416e8f39eb626dee4246e0af99dd9ace275',
+      'pretty_version' => 'v3.0.0',
+      'version' => '3.0.0.0',
+      'reference' => 'a633da6065e946cc491e1c962850344bb0bf3e78',
       'type' => 'library',
       'install_path' => __DIR__ . '/../mpdf/psr-log-aware-trait',
       'aliases' => 
@@ -52,9 +52,9 @@
     ),
     'myclabs/deep-copy' => 
     array (
-      'pretty_version' => '1.13.4',
-      'version' => '1.13.4.0',
-      'reference' => '07d290f0c47959fd5eed98c95ee5602db07e0b6a',
+      'pretty_version' => '1.14.0',
+      'version' => '1.14.0.0',
+      'reference' => '8680aa248f8e07bc8fb43f56f0f5fc77a0c96aae',
       'type' => 'library',
       'install_path' => __DIR__ . '/../myclabs/deep-copy',
       'aliases' => 
@@ -88,9 +88,9 @@
     ),
     'psr/log' => 
     array (
-      'pretty_version' => '1.1.4',
-      'version' => '1.1.4.0',
-      'reference' => 'd49695b909c3b7628b6289db5479a1c204601f11',
+      'pretty_version' => '3.0.2',
+      'version' => '3.0.2.0',
+      'reference' => 'f16e1d5863e37f8d8c2a01719f5b34baa2b714d3',
       'type' => 'library',
       'install_path' => __DIR__ . '/../psr/log',
       'aliases' => 
@@ -100,9 +100,9 @@
     ),
     'setasign/fpdi' => 
     array (
-      'pretty_version' => 'v2.6.7',
-      'version' => '2.6.7.0',
-      'reference' => '388c51e69982a3fc16698710b763e8107a49f510',
+      'pretty_version' => 'v2.6.12',
+      'version' => '2.6.12.0',
+      'reference' => 'f4d38c174b4b348fdc4bff8dc75a2372dd7b40be',
       'type' => 'library',
       'install_path' => __DIR__ . '/../setasign/fpdi',
       'aliases' => 

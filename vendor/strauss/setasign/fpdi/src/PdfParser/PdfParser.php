@@ -61,6 +61,18 @@ class PdfParser
      */
     protected $objects = [];
     /**
+     * Defines the maximum number of objects that can be resolved in an array or dictionary
+     *
+     * @var int
+     */
+    public static $maxNestedObjectsCount = 50000;
+    /**
+     * Defines the maximum level depth in direct arrays and dictionaries
+     *
+     * @var int
+     */
+    public static $maxNestedObjectLevel = 20;
+    /**
      * PdfParser constructor.
      *
      * @param StreamReader $streamReader
@@ -156,7 +168,7 @@ class PdfParser
         $catalog = $this->getCatalog();
         if (isset($catalog->value['Version'])) {
             $versionParts = \explode('.', PdfName::unescape(PdfType::resolve($catalog->value['Version'], $this)->value));
-            if (count($versionParts) === 2) {
+            if (\count($versionParts) === 2) {
                 [$major, $minor] = $versionParts;
             }
         }
@@ -202,10 +214,31 @@ class PdfParser
      *
      * @param null|bool|string $token
      * @param null|string $expectedType
+     * @param int $level
+     * @param int $valueCount
      * @return false|PdfArray|PdfBoolean|PdfDictionary|PdfHexString|PdfIndirectObject|PdfIndirectObjectReference|PdfName|PdfNull|PdfNumeric|PdfStream|PdfString|PdfToken
      * @throws Type\PdfTypeException
      */
-    public function readValue($token = null, $expectedType = null)
+    public function readValue($token = null, $expectedType = null, int $level = 0, int &$valueCount = 0)
+    {
+        $value = $this->_readValue($token, $expectedType, $level, $valueCount);
+        if ($expectedType !== null && !$value instanceof $expectedType) {
+            throw new Type\PdfTypeException('Got unexpected value type.', \WPO\IPS\Mpdf\Vendor\setasign\Fpdi\PdfParser\Type\PdfTypeException::INVALID_DATA_TYPE);
+        }
+        return $value;
+    }
+    /**
+     * Read a PDF value and checks its start token for an expected result type.
+     *
+     * @param null|bool|string $token
+     * @param null|string $expectedType
+     * @param int $level
+     * @param int $valueCount
+     * @return false|PdfArray|PdfBoolean|PdfDictionary|PdfHexString|PdfIndirectObject|PdfIndirectObjectReference|PdfName|PdfNull|PdfNumeric|PdfStream|PdfString|PdfToken
+     * @throws PdfParserException
+     * @throws PdfTypeException
+     */
+    protected function _readValue($token = null, $expectedType = null, int $level = 0, int &$valueCount = 0)
     {
         if ($token === null) {
             $token = $this->tokenizer->getNextToken();
@@ -216,6 +249,12 @@ class PdfParser
             }
             return false;
         }
+        if ($valueCount++ > self::$maxNestedObjectsCount) {
+            throw new PdfParserException('Maximum number of objects in an array or dictionary reached!', PdfParserException::MAX_NESTED_OBJECT_COUNT_REACHED);
+        }
+        if ($level > self::$maxNestedObjectLevel) {
+            throw new PdfParserException('Maximum level depth in direct arrays and dictionaries reached!', PdfParserException::MAX_NESTED_OBJECT_LEVEL_REACHED);
+        }
         switch ($token) {
             case '(':
                 $this->ensureExpectedType($token, $expectedType);
@@ -224,7 +263,7 @@ class PdfParser
                 if ($this->streamReader->getByte() === '<') {
                     $this->ensureExpectedType('<<', $expectedType);
                     $this->streamReader->addOffset(1);
-                    return $this->parsePdfDictionary();
+                    return $this->parsePdfDictionary($level, $valueCount);
                 }
                 $this->ensureExpectedType($token, $expectedType);
                 return $this->parsePdfHexString();
@@ -233,7 +272,7 @@ class PdfParser
                 return $this->parsePdfName();
             case '[':
                 $this->ensureExpectedType($token, $expectedType);
-                return $this->parsePdfArray();
+                return $this->parsePdfArray($level, $valueCount);
             default:
                 if (\is_numeric($token)) {
                     $token2 = $this->tokenizer->getNextToken();
@@ -295,9 +334,9 @@ class PdfParser
      * @return bool|PdfDictionary
      * @throws PdfTypeException
      */
-    protected function parsePdfDictionary()
+    protected function parsePdfDictionary(int $level = 0, int &$valueCount = 0)
     {
-        return PdfDictionary::parse($this->tokenizer, $this->streamReader, $this);
+        return PdfDictionary::parse($this->tokenizer, $this->streamReader, $this, $level, $valueCount);
     }
     /**
      * @return PdfName
@@ -310,9 +349,9 @@ class PdfParser
      * @return false|PdfArray
      * @throws PdfTypeException
      */
-    protected function parsePdfArray()
+    protected function parsePdfArray(int $level = 0, int &$valueCount = 0)
     {
-        return PdfArray::parse($this->tokenizer, $this);
+        return PdfArray::parse($this->tokenizer, $this, $level, $valueCount);
     }
     /**
      * @param int $objectNumber

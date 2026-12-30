@@ -67,6 +67,11 @@ class Crawler implements \Countable, \IteratorAggregate
     private $nodes = [];
 
     /**
+     * @var array<int, true>
+     */
+    private $nodeIds = [];
+
+    /**
      * Whether the Crawler contains HTML or XML content (used when converting CSS to XPath).
      *
      * @var bool
@@ -117,6 +122,7 @@ class Crawler implements \Countable, \IteratorAggregate
     public function clear()
     {
         $this->nodes = [];
+        $this->nodeIds = [];
         $this->document = null;
         $this->cachedNamespaces = new \ArrayObject();
     }
@@ -241,7 +247,7 @@ class Crawler implements \Countable, \IteratorAggregate
 
         $dom = new \DOMDocument('1.0', $charset);
 
-        if ('' !== trim($content)) {
+        if ('' !== trim($content) && !(\LIBXML_VERSION < 21200 && self::hasMarkupDeclarations($content))) {
             @$dom->loadXML($content, $options);
         }
 
@@ -300,8 +306,8 @@ class Crawler implements \Countable, \IteratorAggregate
      */
     public function addNode(\DOMNode $node)
     {
-        if ($node instanceof \DOMDocument) {
-            $node = $node->documentElement;
+        if ($node instanceof \DOMDocument && !$node = $node->documentElement) {
+            return;
         }
 
         if (null !== $this->document && $this->document !== $node->ownerDocument) {
@@ -313,10 +319,12 @@ class Crawler implements \Countable, \IteratorAggregate
         }
 
         // Don't add duplicate nodes in the Crawler
-        if (\in_array($node, $this->nodes, true)) {
+        $id = spl_object_id($node);
+        if (isset($this->nodeIds[$id])) {
             return;
         }
 
+        $this->nodeIds[$id] = true;
         $this->nodes[] = $node;
     }
 
@@ -701,10 +709,9 @@ class Crawler implements \Countable, \IteratorAggregate
         }
 
         $data = [];
-        $domxpath = $this->createDOMXPath($this->document, $this->findNamespacePrefixes($xpath));
 
-        foreach ($this->nodes as $node) {
-            $data[] = $domxpath->evaluate($xpath, $node);
+        foreach ($this->createDOMXPaths($xpath) as $node => $domxpath) {
+            $data[] = $domxpath->evaluate($xpath, $node, false);
         }
 
         if (isset($data[0]) && $data[0] instanceof \DOMNodeList) {
@@ -1006,10 +1013,8 @@ class Crawler implements \Countable, \IteratorAggregate
             return $crawler;
         }
 
-        $domxpath = $this->createDOMXPath($this->document, $this->findNamespacePrefixes($xpath));
-
-        foreach ($this->nodes as $node) {
-            $crawler->add($domxpath->query($xpath, $node));
+        foreach ($this->createDOMXPaths($xpath) as $node => $domxpath) {
+            $crawler->add($domxpath->query($xpath, $node, false));
         }
 
         return $crawler;
@@ -1220,18 +1225,99 @@ class Crawler implements \Countable, \IteratorAggregate
     /**
      * @throws \InvalidArgumentException
      */
-    private function createDOMXPath(\DOMDocument $document, array $prefixes = []): \DOMXPath
+    private function createDOMXPath(\DOMDocument $document, array $prefixes = [], array $namespaces = []): \DOMXPath
     {
         $domxpath = new \DOMXPath($document);
 
         foreach ($prefixes as $prefix) {
-            $namespace = $this->discoverNamespace($domxpath, $prefix);
+            $namespace = $namespaces[$prefix] ?? $this->discoverNamespace($domxpath, $prefix);
             if (null !== $namespace) {
                 $domxpath->registerNamespace($prefix, $namespace);
             }
         }
 
         return $domxpath;
+    }
+
+    /**
+     * Yields each node with a DOMXPath where the namespaces in scope of the node take precedence.
+     *
+     * DOMXPath::query() does the same when $registerNodeNS is true, but it then collects all the namespaces in scope on each call.
+     *
+     * @return \Generator<\DOMNode, \DOMXPath>
+     */
+    private function createDOMXPaths(string $xpath): \Generator
+    {
+        $prefixes = $this->findNamespacePrefixes($xpath);
+        $domxpath = $key = null;
+        $inScope = [];
+
+        // with a single context node, the native lookup is faster
+        if (1 < \count($this->nodes)) {
+            foreach ($prefixes as $prefix) {
+                $inScope[$prefix] = new \SplObjectStorage();
+            }
+        }
+
+        foreach ($this->nodes as $node) {
+            $namespaces = [];
+            foreach ($prefixes as $prefix) {
+                if (null !== $namespace = $inScope ? $this->lookupNamespaceURI($node, $prefix, $inScope[$prefix]) : $node->lookupNamespaceURI($prefix)) {
+                    $namespaces[$prefix] = $namespace;
+                }
+            }
+
+            $k = serialize($namespaces);
+            if (null === $domxpath || $key !== $k) {
+                $key = $k;
+                $domxpath = $this->createDOMXPath($this->document, $prefixes, $namespaces);
+            }
+
+            yield $node => $domxpath;
+        }
+    }
+
+    /**
+     * Looks up the namespace of the prefix like $node->lookupNamespaceURI() does, and remembers the namespace in scope of each ancestor in $inScope.
+     *
+     * Looking up nodes that share ancestors then takes linear time, instead of walking the declarations of each ancestor again.
+     */
+    private function lookupNamespaceURI(\DOMNode $node, string $prefix, \SplObjectStorage $inScope): ?string
+    {
+        $name = 'xmlns:'.$prefix;
+
+        // like lookupNamespaceURI(), skip the declarations that libxml leaves without a namespace, e.g. in entities
+        if ($node instanceof \DOMElement && ($declaration = $node->getAttributeNode($name)) && null !== $declaration->namespaceURI) {
+            return $declaration->namespaceURI;
+        }
+
+        $ancestors = [];
+        $namespace = null;
+
+        for ($node = $node->parentNode; $node instanceof \DOMElement; $node = $node->parentNode) {
+            if ($inScope->offsetExists($node)) {
+                $namespace = $inScope[$node];
+                break;
+            }
+
+            $ancestors[] = $node;
+
+            if (($declaration = $node->getAttributeNode($name)) && null !== $namespace = $declaration->namespaceURI) {
+                break;
+            }
+
+            // like lookupNamespaceURI(), use the namespace of an ancestor even if no element declares it anymore
+            if ($prefix === $node->prefix && null !== $node->namespaceURI) {
+                $namespace = $node->namespaceURI;
+                break;
+            }
+        }
+
+        foreach ($ancestors as $ancestor) {
+            $inScope[$ancestor] = $namespace;
+        }
+
+        return $namespace;
     }
 
     /**
@@ -1247,15 +1333,35 @@ class Crawler implements \Countable, \IteratorAggregate
             return $this->cachedNamespaces[$prefix];
         }
 
-        // ask for one namespace, otherwise we'd get a collection with an item for each node
-        $namespaces = $domxpath->query(sprintf('(//namespace::*[name()="%s"])[last()]', $this->defaultNamespacePrefix === $prefix ? '' : $prefix));
+        // find the namespace in scope of the last element that has one, like "(//namespace::*)[last()]" but in linear time
+        $name = $this->defaultNamespacePrefix === $prefix ? 'xmlns' : 'xmlns:'.$prefix;
+        $namespace = null;
+        $node = $domxpath->document->documentElement;
 
-        return $this->cachedNamespaces[$prefix] = ($node = $namespaces->item(0)) ? $node->nodeValue : null;
+        while ($node) {
+            if ($node->hasAttribute($name)) {
+                $namespace = $node->getAttribute($name);
+            }
+
+            for ($next = $node->lastChild; $next && !$next instanceof \DOMElement; $next = $next->previousSibling) {
+            }
+
+            // walk back in document order until an element declares the prefix, then only follow the last children
+            while (null === $namespace && !$next && $node instanceof \DOMElement) {
+                for ($next = $node->previousSibling; $next && !$next instanceof \DOMElement; $next = $next->previousSibling) {
+                }
+                $node = $node->parentNode;
+            }
+
+            $node = $next;
+        }
+
+        return $this->cachedNamespaces[$prefix] = '' !== $namespace ? $namespace : null;
     }
 
     private function findNamespacePrefixes(string $xpath): array
     {
-        if (preg_match_all('/(?P<prefix>[a-z_][a-z_0-9\-\.]*+):[^"\/:]/i', $xpath, $matches)) {
+        if (preg_match_all('/(?P<prefix>[a-z_\x80-\xFF][a-z_0-9\-\.\x80-\xFF]*+):[^"\/:]/i', $xpath, $matches)) {
             return array_unique($matches['prefix']);
         }
 
@@ -1322,5 +1428,66 @@ class Crawler implements \Countable, \IteratorAggregate
     private function isValidHtml5Heading(string $heading): bool
     {
         return 1 === preg_match('/^\x{FEFF}?\s*(<!--[^>]*?-->\s*)*$/u', $heading);
+    }
+
+    /**
+     * Before libxml 2.11 for entities and 2.12 for attribute defaults, the declarations of an internal subset make the
+     * cost of parsing a document and of reading its values grow much faster than the document itself. They are looked
+     * for in the text that libxml decodes, and a document whose encoding is ambiguous or can't be decoded is refused.
+     */
+    private static function hasMarkupDeclarations(string $content): bool
+    {
+        if (str_starts_with($content, "\x4C\x6F\xA7\x94")) {
+            return true; // EBCDIC
+        }
+
+        // in UTF-16 and UTF-32, ASCII characters become single bytes once NUL bytes are removed, and some decoders skip byte order marks anywhere
+        $texts = str_contains($content, "\0") ? [str_replace(["\0", "\xFE", "\xFF"], '', $content)] : [];
+        $encoding = null;
+
+        if (str_starts_with($content, "\xEF\xBB\xBF")) {
+            $content = substr($content, 3);
+        } elseif (str_starts_with($content, "\xFE\xFF") || str_starts_with($content, "\xFF\xFE")) {
+            $encoding = "\xFE" === $content[0] ? 'UTF-16BE' : 'UTF-16LE';
+            $content = substr($content, 2);
+        } else {
+            $encoding = ["\0<\0?" => 'UTF-16BE', "<\0?\0" => 'UTF-16LE', "\0\0\0<" => 'UTF-32BE', "<\0\0\0" => 'UTF-32LE'][substr($content, 0, 4)] ?? null;
+        }
+
+        if (null !== $encoding && null === $content = self::decode($content, $encoding)) {
+            return true;
+        }
+
+        $texts[] = $content;
+        preg_match('/^<\?xml[^>]*+/', $content, $declaration);
+        preg_match_all('/encoding\s*=\s*["\']([a-z][\w.-]*+)/i', $declaration[0] ?? '', $names);
+
+        foreach ($names[1] as $name) {
+            if (null !== $encoding) {
+                // depending on its version, libxml ignores another declared encoding or switches to it anywhere
+                if (!\in_array(strtoupper($name), ['UTF-8', substr($encoding, 0, 6), $encoding], true)) {
+                    return true;
+                }
+            } elseif (!preg_match('/^utf-?8$/i', $name)) {
+                // libxml may decode what follows with the declared encoding, which must then read the declaration as is
+                if (null === ($text = self::decode($content, $name)) || !str_starts_with($text, $declaration[0])) {
+                    return true;
+                }
+                $texts[] = $text;
+            }
+        }
+
+        foreach ($texts as $text) {
+            if (str_contains($text, '<!DOCTYPE') && (str_contains($text, '<!ENTITY') || str_contains($text, '<!ATTLIST'))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static function decode(string $content, string $encoding): ?string
+    {
+        return \function_exists('iconv') && false !== ($content = @iconv($encoding, 'UTF-8', $content)) ? $content : null;
     }
 }

@@ -4,6 +4,7 @@ namespace WPO\IPS\Mpdf\Vendor\Mpdf\Tag;
 
 use WPO\IPS\Mpdf\Vendor\Mpdf\Conversion\DecToAlpha;
 use WPO\IPS\Mpdf\Vendor\Mpdf\Conversion\DecToCjk;
+use WPO\IPS\Mpdf\Vendor\Mpdf\Conversion\DecToGreek;
 use WPO\IPS\Mpdf\Vendor\Mpdf\Conversion\DecToHebrew;
 use WPO\IPS\Mpdf\Vendor\Mpdf\Conversion\DecToOther;
 use WPO\IPS\Mpdf\Vendor\Mpdf\Conversion\DecToRoman;
@@ -255,6 +256,10 @@ abstract class BlockTag extends Tag
 					case 'i':
 						$blt = $decToRoman->convert($counter, false) . $this->mpdf->list_number_suffix;
 						break;
+					case 'lower-greek':
+						$decToGreek = new DecToGreek();
+						$blt = $decToGreek->convert($counter) . $this->mpdf->list_number_suffix;
+						break;
 					case 'decimal':
 					case '1':
 						$blt = $counter . $this->mpdf->list_number_suffix;
@@ -312,7 +317,8 @@ abstract class BlockTag extends Tag
 					default:
 						if (preg_match('/U\+([a-fA-F0-9]+)/i', $currentListType, $m)) {
 							$blt = '-';
-							if ($this->mpdf->_charDefined($this->mpdf->CurrentFont['cw'], hexdec($m[1]))) {
+							// PHP 8.6 raises a notice from hexdec() for values above PHP_INT_MAX
+							if ($this->mpdf->_charDefined($this->mpdf->CurrentFont['cw'], @hexdec($m[1]))) {
 								$blt = UtfString::codeHex2utf($m[1]);
 							}
 							if (preg_match('/rgb\(.*?\)/', $currentListType, $cm)) {

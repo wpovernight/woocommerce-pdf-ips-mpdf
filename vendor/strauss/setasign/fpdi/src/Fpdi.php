@@ -10,11 +10,6 @@
 
 namespace WPO\IPS\Mpdf\Vendor\setasign\Fpdi;
 
-use WPO\IPS\Mpdf\Vendor\setasign\Fpdi\PdfParser\CrossReference\CrossReferenceException;
-use WPO\IPS\Mpdf\Vendor\setasign\Fpdi\PdfParser\PdfParserException;
-use WPO\IPS\Mpdf\Vendor\setasign\Fpdi\PdfParser\Type\PdfIndirectObject;
-use WPO\IPS\Mpdf\Vendor\setasign\Fpdi\PdfParser\Type\PdfNull;
-
 /**
  * Class Fpdi
  *
@@ -30,5 +25,5 @@ class Fpdi extends FpdfTpl
      *
      * @string
      */
-    const VERSION = '2.6.6';
+    const VERSION = '2.6.12';
 }

@@ -16,9 +16,7 @@ class ComposerStaticInitbc8e0a90d90910c5cc39296217fcf3eb
         array (
             'WPO\\IPS\\Mpdf\\Vendor\\setasign\\Fpdi\\' => 34,
             'WPO\\IPS\\Mpdf\\Vendor\\Psr\\Log\\' => 28,
-            'WPO\\IPS\\Mpdf\\Vendor\\Psr\\Http\\Message\\' => 37,
             'WPO\\IPS\\Mpdf\\Vendor\\Mpdf\\PsrLogAwareTrait\\' => 42,
-            'WPO\\IPS\\Mpdf\\Vendor\\Mpdf\\PsrHttpMessageShim\\' => 44,
             'WPO\\IPS\\Mpdf\\Vendor\\Mpdf\\' => 25,
             'WPO\\IPS\\Mpdf\\Vendor\\DeepCopy\\' => 29,
         ),
@@ -31,19 +29,11 @@ class ComposerStaticInitbc8e0a90d90910c5cc39296217fcf3eb
         ),
         'WPO\\IPS\\Mpdf\\Vendor\\Psr\\Log\\' =>
         array (
-            0 => __DIR__ . '/..' . '/psr/log/Psr/Log',
-        ),
-        'WPO\\IPS\\Mpdf\\Vendor\\Psr\\Http\\Message\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/psr/http-message/src',
+            0 => __DIR__ . '/..' . '/psr/log/src',
         ),
         'WPO\\IPS\\Mpdf\\Vendor\\Mpdf\\PsrLogAwareTrait\\' =>
         array (
             0 => __DIR__ . '/..' . '/mpdf/psr-log-aware-trait/src',
-        ),
-        'WPO\\IPS\\Mpdf\\Vendor\\Mpdf\\PsrHttpMessageShim\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/mpdf/psr-http-message-shim/src',
         ),
         'WPO\\IPS\\Mpdf\\Vendor\\Mpdf\\' =>
         array (
@@ -115,6 +105,7 @@ class ComposerStaticInitbc8e0a90d90910c5cc39296217fcf3eb
         'WPO\\IPS\\Mpdf\\Vendor\\Mpdf\\Container\\SimpleContainer' => __DIR__ . '/..' . '/mpdf/mpdf/src/Container/SimpleContainer.php',
         'WPO\\IPS\\Mpdf\\Vendor\\Mpdf\\Conversion\\DecToAlpha' => __DIR__ . '/..' . '/mpdf/mpdf/src/Conversion/DecToAlpha.php',
         'WPO\\IPS\\Mpdf\\Vendor\\Mpdf\\Conversion\\DecToCjk' => __DIR__ . '/..' . '/mpdf/mpdf/src/Conversion/DecToCjk.php',
+        'WPO\\IPS\\Mpdf\\Vendor\\Mpdf\\Conversion\\DecToGreek' => __DIR__ . '/..' . '/mpdf/mpdf/src/Conversion/DecToGreek.php',
         'WPO\\IPS\\Mpdf\\Vendor\\Mpdf\\Conversion\\DecToHebrew' => __DIR__ . '/..' . '/mpdf/mpdf/src/Conversion/DecToHebrew.php',
         'WPO\\IPS\\Mpdf\\Vendor\\Mpdf\\Conversion\\DecToOther' => __DIR__ . '/..' . '/mpdf/mpdf/src/Conversion/DecToOther.php',
         'WPO\\IPS\\Mpdf\\Vendor\\Mpdf\\Conversion\\DecToRoman' => __DIR__ . '/..' . '/mpdf/mpdf/src/Conversion/DecToRoman.php',
@@ -182,10 +173,6 @@ class ComposerStaticInitbc8e0a90d90910c5cc39296217fcf3eb
         'WPO\\IPS\\Mpdf\\Vendor\\Mpdf\\PageFormat' => __DIR__ . '/..' . '/mpdf/mpdf/src/PageFormat.php',
         'WPO\\IPS\\Mpdf\\Vendor\\Mpdf\\Pdf\\Protection' => __DIR__ . '/..' . '/mpdf/mpdf/src/Pdf/Protection.php',
         'WPO\\IPS\\Mpdf\\Vendor\\Mpdf\\Pdf\\Protection\\UniqidGenerator' => __DIR__ . '/..' . '/mpdf/mpdf/src/Pdf/Protection/UniqidGenerator.php',
-        'WPO\\IPS\\Mpdf\\Vendor\\Mpdf\\PsrHttpMessageShim\\Request' => __DIR__ . '/..' . '/mpdf/psr-http-message-shim/src/Request.php',
-        'WPO\\IPS\\Mpdf\\Vendor\\Mpdf\\PsrHttpMessageShim\\Response' => __DIR__ . '/..' . '/mpdf/psr-http-message-shim/src/Response.php',
-        'WPO\\IPS\\Mpdf\\Vendor\\Mpdf\\PsrHttpMessageShim\\Stream' => __DIR__ . '/..' . '/mpdf/psr-http-message-shim/src/Stream.php',
-        'WPO\\IPS\\Mpdf\\Vendor\\Mpdf\\PsrHttpMessageShim\\Uri' => __DIR__ . '/..' . '/mpdf/psr-http-message-shim/src/Uri.php',
         'WPO\\IPS\\Mpdf\\Vendor\\Mpdf\\PsrLogAwareTrait\\MpdfPsrLogAwareTrait' => __DIR__ . '/..' . '/mpdf/psr-log-aware-trait/src/MpdfPsrLogAwareTrait.php',
         'WPO\\IPS\\Mpdf\\Vendor\\Mpdf\\PsrLogAwareTrait\\PsrLogAwareTrait' => __DIR__ . '/..' . '/mpdf/psr-log-aware-trait/src/PsrLogAwareTrait.php',
         'WPO\\IPS\\Mpdf\\Vendor\\Mpdf\\ServiceFactory' => __DIR__ . '/..' . '/mpdf/mpdf/src/ServiceFactory.php',
@@ -329,24 +316,14 @@ class ComposerStaticInitbc8e0a90d90910c5cc39296217fcf3eb
         'WPO\\IPS\\Mpdf\\Vendor\\Mpdf\\Writer\\OptionalContentWriter' => __DIR__ . '/..' . '/mpdf/mpdf/src/Writer/OptionalContentWriter.php',
         'WPO\\IPS\\Mpdf\\Vendor\\Mpdf\\Writer\\PageWriter' => __DIR__ . '/..' . '/mpdf/mpdf/src/Writer/PageWriter.php',
         'WPO\\IPS\\Mpdf\\Vendor\\Mpdf\\Writer\\ResourceWriter' => __DIR__ . '/..' . '/mpdf/mpdf/src/Writer/ResourceWriter.php',
-        'WPO\\IPS\\Mpdf\\Vendor\\Psr\\Http\\Message\\MessageInterface' => __DIR__ . '/..' . '/psr/http-message/src/MessageInterface.php',
-        'WPO\\IPS\\Mpdf\\Vendor\\Psr\\Http\\Message\\RequestInterface' => __DIR__ . '/..' . '/psr/http-message/src/RequestInterface.php',
-        'WPO\\IPS\\Mpdf\\Vendor\\Psr\\Http\\Message\\ResponseInterface' => __DIR__ . '/..' . '/psr/http-message/src/ResponseInterface.php',
-        'WPO\\IPS\\Mpdf\\Vendor\\Psr\\Http\\Message\\ServerRequestInterface' => __DIR__ . '/..' . '/psr/http-message/src/ServerRequestInterface.php',
-        'WPO\\IPS\\Mpdf\\Vendor\\Psr\\Http\\Message\\StreamInterface' => __DIR__ . '/..' . '/psr/http-message/src/StreamInterface.php',
-        'WPO\\IPS\\Mpdf\\Vendor\\Psr\\Http\\Message\\UploadedFileInterface' => __DIR__ . '/..' . '/psr/http-message/src/UploadedFileInterface.php',
-        'WPO\\IPS\\Mpdf\\Vendor\\Psr\\Http\\Message\\UriInterface' => __DIR__ . '/..' . '/psr/http-message/src/UriInterface.php',
-        'WPO\\IPS\\Mpdf\\Vendor\\Psr\\Log\\AbstractLogger' => __DIR__ . '/..' . '/psr/log/Psr/Log/AbstractLogger.php',
-        'WPO\\IPS\\Mpdf\\Vendor\\Psr\\Log\\InvalidArgumentException' => __DIR__ . '/..' . '/psr/log/Psr/Log/InvalidArgumentException.php',
-        'WPO\\IPS\\Mpdf\\Vendor\\Psr\\Log\\LogLevel' => __DIR__ . '/..' . '/psr/log/Psr/Log/LogLevel.php',
-        'WPO\\IPS\\Mpdf\\Vendor\\Psr\\Log\\LoggerAwareInterface' => __DIR__ . '/..' . '/psr/log/Psr/Log/LoggerAwareInterface.php',
-        'WPO\\IPS\\Mpdf\\Vendor\\Psr\\Log\\LoggerAwareTrait' => __DIR__ . '/..' . '/psr/log/Psr/Log/LoggerAwareTrait.php',
-        'WPO\\IPS\\Mpdf\\Vendor\\Psr\\Log\\LoggerInterface' => __DIR__ . '/..' . '/psr/log/Psr/Log/LoggerInterface.php',
-        'WPO\\IPS\\Mpdf\\Vendor\\Psr\\Log\\LoggerTrait' => __DIR__ . '/..' . '/psr/log/Psr/Log/LoggerTrait.php',
-        'WPO\\IPS\\Mpdf\\Vendor\\Psr\\Log\\NullLogger' => __DIR__ . '/..' . '/psr/log/Psr/Log/NullLogger.php',
-        'WPO\\IPS\\Mpdf\\Vendor\\Psr\\Log\\Test\\DummyTest' => __DIR__ . '/..' . '/psr/log/Psr/Log/Test/DummyTest.php',
-        'WPO\\IPS\\Mpdf\\Vendor\\Psr\\Log\\Test\\LoggerInterfaceTest' => __DIR__ . '/..' . '/psr/log/Psr/Log/Test/LoggerInterfaceTest.php',
-        'WPO\\IPS\\Mpdf\\Vendor\\Psr\\Log\\Test\\TestLogger' => __DIR__ . '/..' . '/psr/log/Psr/Log/Test/TestLogger.php',
+        'WPO\\IPS\\Mpdf\\Vendor\\Psr\\Log\\AbstractLogger' => __DIR__ . '/..' . '/psr/log/src/AbstractLogger.php',
+        'WPO\\IPS\\Mpdf\\Vendor\\Psr\\Log\\InvalidArgumentException' => __DIR__ . '/..' . '/psr/log/src/InvalidArgumentException.php',
+        'WPO\\IPS\\Mpdf\\Vendor\\Psr\\Log\\LogLevel' => __DIR__ . '/..' . '/psr/log/src/LogLevel.php',
+        'WPO\\IPS\\Mpdf\\Vendor\\Psr\\Log\\LoggerAwareInterface' => __DIR__ . '/..' . '/psr/log/src/LoggerAwareInterface.php',
+        'WPO\\IPS\\Mpdf\\Vendor\\Psr\\Log\\LoggerAwareTrait' => __DIR__ . '/..' . '/psr/log/src/LoggerAwareTrait.php',
+        'WPO\\IPS\\Mpdf\\Vendor\\Psr\\Log\\LoggerInterface' => __DIR__ . '/..' . '/psr/log/src/LoggerInterface.php',
+        'WPO\\IPS\\Mpdf\\Vendor\\Psr\\Log\\LoggerTrait' => __DIR__ . '/..' . '/psr/log/src/LoggerTrait.php',
+        'WPO\\IPS\\Mpdf\\Vendor\\Psr\\Log\\NullLogger' => __DIR__ . '/..' . '/psr/log/src/NullLogger.php',
         'WPO\\IPS\\Mpdf\\Vendor\\setasign\\Fpdi\\FpdfTpl' => __DIR__ . '/..' . '/setasign/fpdi/src/FpdfTpl.php',
         'WPO\\IPS\\Mpdf\\Vendor\\setasign\\Fpdi\\FpdfTplTrait' => __DIR__ . '/..' . '/setasign/fpdi/src/FpdfTplTrait.php',
         'WPO\\IPS\\Mpdf\\Vendor\\setasign\\Fpdi\\FpdfTrait' => __DIR__ . '/..' . '/setasign/fpdi/src/FpdfTrait.php',
