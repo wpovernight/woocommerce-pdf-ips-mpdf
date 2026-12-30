@@ -4,7 +4,7 @@
  * Requires Plugins:     woocommerce-pdf-invoices-packing-slips
  * Plugin URI:           https://github.com/wpovernight/woocommerce-pdf-ips-mpdf
  * Description:          Utilizes the mPDF engine as an alternative for converting HTML to PDF.
- * Version:              3.3.0
+ * Version:              3.3.1
  * Requires at least:    5.9
  * Requires PHP:         8.1
  * Update URI:           https://github.com/wpovernight/woocommerce-pdf-ips-mpdf
@@ -14,6 +14,7 @@
  * License URI:          https://opensource.org/licenses/gpl-license.php
  * Text Domain:          woocommerce-pdf-ips-mpdf
  * WC requires at least: 4.0
+ * WC tested up to:      11.4
  */
 
 use Symfony\Component\DomCrawler\Crawler;

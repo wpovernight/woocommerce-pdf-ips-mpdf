@@ -1,5 +1,11 @@
 # Changelog
 
+### v3.3.1
+
+- Tweak: Update bundled mPDF library to version 8.4.0.
+- Tweak: Add `WC tested up to` header for WooCommerce 11.4.
+- Tweak: Update POT file.
+
 ### v3.3.0
 
 - New: Raised minimum requirements to PHP 8.1, WordPress 5.9, WooCommerce 4.0 and PDF Invoices & Packing Slips 6.0.0.
