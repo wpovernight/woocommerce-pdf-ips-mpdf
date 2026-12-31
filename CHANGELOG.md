@@ -1,5 +1,12 @@
 # Changelog
 
+### v3.3.2
+
+- Fix: Prevent a false WooCommerce incompatibility notice.
+- Fix: Restore the font and Arabic text in the Business and Modern templates.
+- Fix: Remove fonts from the plugin zip that belong to the CJK extension.
+- Tweak: Update POT file.
+
 ### v3.3.1
 
 - Tweak: Update bundled mPDF library to version 8.4.0.
