@@ -1,5 +1,10 @@
 # Changelog
 
+### v3.3.3
+
+- New: Upgraded the Github updater to v2.0.0.
+- Tweak: Update POT file.
+
 ### v3.3.2
 
 - Fix: Prevent a false WooCommerce incompatibility notice.
