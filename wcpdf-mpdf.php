@@ -13,8 +13,7 @@
  * License:              GPLv2 or later
  * License URI:          https://opensource.org/licenses/gpl-license.php
  * Text Domain:          woocommerce-pdf-ips-mpdf
- * WC requires at least: 4.0
- * WC tested up to:      11.4
+ * WC requires at least: 7.6
  */
 
 use Symfony\Component\DomCrawler\Crawler;
