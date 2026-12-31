@@ -13,8 +13,7 @@
  * License:              GPLv2 or later
  * License URI:          https://opensource.org/licenses/gpl-license.php
  * Text Domain:          woocommerce-pdf-ips-mpdf
- * WC requires at least: 4.0
- * WC tested up to:      11.4
+ * WC requires at least: 7.6
  */
 
 use Symfony\Component\DomCrawler\Crawler;
@@ -232,6 +231,13 @@ endif;
 add_action( 'init', 'wpo_wcpdf_mpdf_load_translations' );
 function wpo_wcpdf_mpdf_load_translations(): void {
 	load_plugin_textdomain( 'woocommerce-pdf-ips-mpdf', false, dirname( plugin_basename( __FILE__ ) ) . '/languages/' );
+}
+
+add_action( 'before_woocommerce_init', 'wpo_wcpdf_mpdf_hpos_compatible' );
+function wpo_wcpdf_mpdf_hpos_compatible(): void {
+	if ( class_exists( '\\Automattic\\WooCommerce\\Utilities\\FeaturesUtil' ) ) {
+		\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', __FILE__, true );
+	}
 }
 
 add_filter( 'wpo_wcpdf_pdf_maker', 'wpo_wcpdf_pdf_maker_mpdf' );
