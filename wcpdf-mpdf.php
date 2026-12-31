@@ -234,6 +234,13 @@ function wpo_wcpdf_mpdf_load_translations(): void {
 	load_plugin_textdomain( 'woocommerce-pdf-ips-mpdf', false, dirname( plugin_basename( __FILE__ ) ) . '/languages/' );
 }
 
+add_action( 'before_woocommerce_init', 'wpo_wcpdf_mpdf_hpos_compatible' );
+function wpo_wcpdf_mpdf_hpos_compatible(): void {
+	if ( class_exists( '\\Automattic\\WooCommerce\\Utilities\\FeaturesUtil' ) ) {
+		\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', __FILE__, true );
+	}
+}
+
 add_filter( 'wpo_wcpdf_pdf_maker', 'wpo_wcpdf_pdf_maker_mpdf' );
 function wpo_wcpdf_pdf_maker_mpdf( string $class ): string {
 	if ( ! wpo_wcpdf_mpdf_check_dependencies() ) {
