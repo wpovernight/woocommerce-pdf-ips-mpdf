@@ -101,6 +101,8 @@ class WCPDF_Custom_PDF_Maker_mPDF extends \WPO\IPS\Makers\PDFMaker {
 			'orientation'      => $orientation,
 			'tempDir'          => $tmp_path,
 			'debug'            => false,
+			// mPDF 8.4+ falls back to a serif default font without Arabic glyphs; keep DejaVu Sans Condensed.
+			'default_font'     => 'dejavusanscondensed',
 			'useSubstitutions' => file_exists( __DIR__ . '/vendor/mpdf/mpdf/ttfonts/FreeSans.ttf' ),
 		) );
 		
